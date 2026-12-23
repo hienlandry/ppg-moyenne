@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PPG · Moyenne (en ligne)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eee4d6;font-family:Roboto,system-ui,"Segoe UI",Arial,sans-serif;color:#1c1c1c;min-height:100vh;-webkit-text-size-adjust:100%}
+#lstatus{background:#000;color:#ffd400;font-weight:800;font-size:12px;letter-spacing:.3px;text-transform:uppercase;display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 10px;min-height:24px;text-align:center}
+#lstatus button{background:none;border:1px solid #ffd400;color:#ffd400;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:800;text-transform:uppercase;font-family:inherit}
+.hd{background:#b30f0f;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;min-height:47px}
+.logo{flex:none;width:28px;height:28px;border-radius:7px;background:#fff;color:#b30f0f;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+.hd h1{margin:0;font-size:13.5px;font-weight:800;flex:1;line-height:1.15;text-transform:uppercase;letter-spacing:.2px}
+.pill{flex:none;background:#fff;color:#b30f0f;border-radius:16px;padding:4px 12px;font-weight:800;font-size:13px;min-width:48px;text-align:center}
+main{max-width:520px;margin:0 auto;padding:12px 12px 28px}
+.ban{background:#ffd800;border:2px solid #000;border-radius:22px;padding:10px 14px;font-weight:800;font-size:12.5px;line-height:1.3;text-transform:uppercase}
+.note{margin-top:10px;background:#fdf3dd;border:1px solid #e3d3b0;border-radius:12px;padding:9px 12px;font-size:10.5px;line-height:1.4;color:#3a3226;text-transform:uppercase}
+.panel{margin-top:14px;background:#231f20;border:2px solid #000;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sex button{height:45px;border-radius:14px;border:2px solid #000;font-weight:800;font-size:14px;background:#fff;color:#000;font-family:inherit}
+.sex button.on{background:#b30f0f;color:#fff}
+select,input{width:100%;font-family:inherit}
+select{height:42px;border-radius:14px;border:2px solid #000;background:#fdf6e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;padding:0 38px 0 14px;font-size:16px;font-weight:700;color:#111}
+input{height:50px;border-radius:14px;border:2px solid #000;background:#fff;padding:0 14px;font-size:21px;font-weight:700;color:#111}
+input::placeholder{color:#777;font-weight:800}
+.btn{height:50px;border-radius:14px;border:2px solid #000;font-weight:800;font-size:17px;font-family:inherit}
+.btn.red{background:#b30f0f;color:#fff}
+.btn.white{background:#fff;color:#000;height:40px;font-size:14px}
+.res{margin-top:14px;background:#231f20;border:2px solid #000;border-radius:22px;padding:14px;color:#fff;text-align:center}
+.res .lab{font-size:12px;font-weight:800;color:#ffd400;text-transform:uppercase;letter-spacing:.4px}
+.res .big{font-size:56px;font-weight:900;line-height:1.1;margin:4px 0}
+.res .big small{font-size:24px;font-weight:800;color:#ddd}
+.res .det{font-size:13px;line-height:1.4;color:#ddd}
+.err{margin-top:14px;background:#fff;border:2px solid #b30f0f;border-radius:14px;padding:10px 12px;color:#b30f0f;font-weight:700;font-size:14px;text-align:center}
+.foot{margin:18px 0 0;text-align:center;font-size:12px;color:#6a5f50}
+#lock{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+#lock .box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center;color:#1b2430}
+#lock h2{margin:0 0 8px;color:#b30f0f;font-size:20px}
+#lock input{width:100%;height:auto;padding:10px;border:1px solid #b9c4d8;border-radius:8px;font-size:16px;text-align:center;letter-spacing:2px;text-transform:uppercase;margin:10px 0;font-weight:600}
+#lock .err2{color:#c0282d;font-size:13px;min-height:18px}
+#lock .lbtn{width:100%;background:#ffd400;color:#1b2430;border:2px solid #000;border-radius:12px;padding:14px;font-size:17px;font-weight:800;margin-top:6px;font-family:inherit}
+#lock .x{background:none;border:0;color:#b30f0f;margin-top:8px;font-size:13px;font-weight:700}
+
+.sec{color:#ffd400;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:1 1 28%;min-height:40px;border-radius:14px;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:12.5px;font-family:inherit;padding:4px 6px;line-height:1.15}
+.chip.on{background:#b30f0f;color:#fff}
+.lab2{color:#fff;font-size:12px;font-weight:700;margin:2px 0 -4px}
+.row2{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#ddd;padding:3px 0;border-top:1px solid #444;text-align:left}
+.row2 b{color:#fff;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tabs button{height:42px;border-radius:14px;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:12.5px;font-family:inherit}
+.tabs button.on{background:#b30f0f;color:#fff}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{width:100%;font-family:inherit;border-radius:14px;border:2px solid #000;background:#fff;padding:10px 12px;font-size:15px;font-weight:600;color:#111;resize:vertical}
+details.panel>summary{color:#ffd400;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer}
+details.panel[open]>summary{margin-bottom:8px}
+details.panel input{height:42px;font-size:16px}
+.lhead{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;color:#ffd400;font-size:10.5px;font-weight:800;text-transform:uppercase;text-align:center;margin-top:4px}
+.st{background:#2f2a2b;border:1px solid #4a4244;border-radius:12px;padding:8px}
+.stn{display:flex;justify-content:space-between;gap:8px;color:#fff;font-weight:700;font-size:13.5px;margin-bottom:6px;text-align:left}
+.stn i{font-style:normal;color:#ffd400;font-weight:800}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g3 input{height:42px;font-size:16px;padding:0 6px;text-align:center}
+.stres{font-size:12.5px;color:#ddd;margin-top:6px;text-align:left;min-height:0}
+.stres b{color:#ffd400}
+.stres.bad{color:#ff9a9a;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#000;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;max-width:92vw;text-align:center;z-index:50}
+.toast[hidden]{display:none}
+[hidden]{display:none!important}
+#fin{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;flex-direction:row!important}
+#fin>div .lab2{margin:0 0 3px;font-size:11px}
+#fin input{height:44px;font-size:19px}
+#pe{height:44px;font-size:19px}
+.chip{min-height:36px;font-size:11.5px}
+#smode.panel,#smode .panel{gap:7px}
+.btnrow2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.btnrow2 .btn{height:46px;font-size:15px}
+.btnrow2 .btn.white{height:46px}
+.res{margin-top:10px;padding:8px 12px}
+.res .big{font-size:42px;margin:0}
+.res .big small{font-size:18px}
+.res .lab{font-size:11px}
+.row2{font-size:12px;padding:2px 0}
+</style>
+</head>
+<body>
+<div id="lstatus"><span id="stxt">Chargement…</span><button id="sbtn" style="display:none">Entrer un code</button></div>
+<header class="hd"><div class="logo">P</div><h1>PPG - Moyenne</h1><div class="pill" id="pill">--:--</div></header>
+<main>
+<div class="ban">✓ Version allégée: -3 pompes/abdos/flex + -20m cooper</div>
+<div class="note">Choisis 2 tests de force, puis l'endurance : la moyenne finale = (moyenne de force + note d'endurance) ÷ 2</div>
+<div class="tabs"><button id="tabS" class="on" type="button">UN ÉLÈVE</button><button id="tabL" type="button">LISTE DE CLASSE</button></div>
+<div id="smode">
+<section class="panel">
+<div class="sex"><button id="bF" class="on" type="button">FILLES</button><button id="bG" type="button">GARÇONS</button></div>
+<select id="cl" aria-label="Classe"></select>
+<div class="sec">Test de force : choisis 2</div>
+<div class="chips" id="chips"></div>
+<div id="fin" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="sec">Endurance</div>
+<div class="chips" id="echips"></div>
+<div class="lab2" id="elab"></div>
+<input id="pe" autocomplete="off" aria-label="Endurance">
+<div class="btnrow2"><button class="btn red" id="calc" type="button">CALCULER LA MOYENNE</button><button class="btn white" id="clear" type="button">EFFACER</button></div>
+</section>
+<div id="out"></div>
+</div>
+<div id="lmode" hidden>
+<section class="panel">
+<div class="sec">Mes listes de classe</div>
+<select id="ls" aria-label="Liste"></select>
+<div class="btnrow"><button class="btn white" id="lnew" type="button">+ NOUVELLE LISTE</button><button class="btn white" id="ldel" type="button">SUPPRIMER</button></div>
+<div id="lnewp" style="display:none;flex-direction:column;gap:8px">
+<div class="lab2">Fichier Word, Excel, texte ou CSV</div>
+<input type="file" id="lfile" accept=".docx,.xlsx,.xlsm,.txt,.csv,.pdf,.doc,text/plain,text/csv" style="height:auto;padding:10px;font-size:14px;background:#fff">
+<div class="lab2">Ou colle les noms, un élève par ligne (NOM Prénoms, puis F ou M)</div>
+<textarea id="lp_txt" rows="6" placeholder="KONE Awa F&#10;SANOU Paul M"></textarea>
+<div class="lab2">Nom de la liste</div>
+<input id="lp_nom" autocomplete="off" placeholder="Ex: 3e B" style="height:42px;font-size:16px">
+<div class="lab2">Classe</div>
+<select id="lp_cl" aria-label="Classe"></select>
+<button class="btn red" id="lp_add" type="button">AJOUTER LA LISTE</button>
+</div>
+</section>
+<div id="lempty" class="note">Aucune liste pour l'instant. Touche « + Nouvelle liste », puis importe un fichier ou colle les noms.</div>
+<section class="panel" id="lbody" hidden>
+<div class="sec" id="linfo"></div>
+<select id="lcl" aria-label="Classe de la liste"></select>
+<div class="sec">Test de force : choisis 2</div>
+<div class="chips" id="lchips"></div>
+<div class="sec">Endurance</div>
+<div class="chips" id="lechips"></div>
+<div class="lhead" id="lhead"></div>
+<div id="lrows" style="display:flex;flex-direction:column;gap:8px"></div>
+<button class="btn red" id="lcalc" type="button">CALCULER LA CLASSE</button>
+<div class="btnrow"><button class="btn white" id="lword" type="button">ENREGISTRER WORD</button><button class="btn white" id="lpdf" type="button">ENREGISTRER PDF</button></div>
+</section>
+<details class="panel" id="lent">
+<summary>En-tête de la fiche imprimée</summary>
+<div class="lab2">Établissement</div><input id="en_etab" autocomplete="off">
+<div class="lab2" style="margin-top:6px">Année scolaire</div><input id="en_annee" autocomplete="off" placeholder="2026-2027">
+<div class="lab2" style="margin-top:6px">Professeur</div><input id="en_prof" autocomplete="off">
+<div class="lab2" style="margin-top:6px">Titre</div><input id="en_titre" autocomplete="off">
+</details>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<p class="foot">Concepteur : HIEN A LANDRY · Orange Money : 64590931</p>
+</main>
+
+<div id="lock"><div class="box">
+  <h2 id="lt"></h2>
+  <p id="lm" style="font-size:14px;color:#445;margin:0"></p>
+  <div id="cbox">
+    <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="err2" id="err"></div>
+    <button class="lbtn" id="act">Activer</button>
+  </div>
+  <button class="lbtn" id="retry" style="display:none">Réessayer</button>
+  <p style="font-size:12px;color:#667;margin:12px 0 0">Pour obtenir un code : Orange Money 64590931<br>HIEN A LANDRY</p>
+  <button class="x" id="close" style="display:none">Fermer</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var G={
+ pompes:[55,50,48,46,44,42,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,5,4],
+ abdos:[35,34,33,31,29,27,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7],
+ c9:[2700,2600,2500,2400,2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550,1500,1450,1400,1350,1300,1250,1200,1150],
+ c12:[3500,3400,3300,3200,3100,3000,2900,2800,2700,2600,2500,2400,2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550],
+ flex:[50,47,45,43,40,38,36,35,34,33,32,31,29,28,27,26,25,24,23,22,21,20,19,18,17],
+ nav:[18.00,18.20,18.50,18.80,19.20,19.40,19.60,19.80,20.00,20.20,20.40,20.60,20.80,21.00,21.20,21.40,21.60,21.80,22.00,22.20,22.40,22.60,22.80,23.00,23.20],
+ clo:[8.00,7.80,7.60,7.40,7.20,6.90,6.80,6.60,6.50,6.35,6.20,6.05,5.90,5.75,5.60,5.45,5.30,5.15,5.00,4.85,4.70,4.55,4.40,4.25,4.10],
+ qui:[12.00,11.90,11.75,11.60,11.50,11.35,11.20,11.05,10.90,10.75,10.60,10.45,10.30,10.15,10.00,9.80,9.60,9.40,9.20,9.00,8.80,8.60,8.40,8.20,8.00]
+};
+var F={
+ pompes:[30,28,26,24,22,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],
+ abdos:[35,32,31,29,28,26,24,22,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,3],
+ c9:[2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550,1500,1450,1400,1350,1300,1250,1200,1150,1100,1050,1000,950],
+ c12:[3100,3000,2900,2800,2700,2600,2500,2400,2300,2200,2100,2000,1900,1800,1700,1600,1500,1400,1300,1250,1200,1150,1100,1050,1000],
+ flex:[40,35,34,33,32,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,10],
+ nav:[18.0,18.2,18.5,18.8,19.2,19.4,19.6,19.8,20.0,20.2,20.4,20.6,20.8,21.0,21.2,21.4,21.6,21.8,22.0,22.2,22.4,22.6,22.8,23.0,25.0],
+ clo:[8.00,7.80,7.60,7.40,7.15,6.95,6.80,6.65,6.50,6.35,6.20,6.05,5.90,5.75,5.60,5.45,5.30,5.15,5.00,4.85,4.70,4.55,4.40,4.25,4.00],
+ qui:[11.70,11.60,11.50,11.35,11.20,11.05,10.90,10.75,10.60,10.45,10.35,10.15,10.00,9.80,9.60,9.40,9.20,9.00,8.80,8.60,8.40,8.20,8.00,7.80,7.50]
+};
+/* Version allégée : on retire 3 aux pompes, abdos et flexions, et 20 m au Cooper (9 et 12 min). Les autres épreuves restent telles quelles. */
+var ADJ={pompes:-3,abdos:-3,flex:-3,c9:-20,c12:-20};
+
+var DF={"n2": {"F": {"l": "800 m", "a": [173, 175, 177, 180, 185, 190, 195, 200, 205, 210, 220, 230, 234, 235, 236, 237, 238, 239, 240, 241, 242]}, "G": {"l": "1000 m", "a": [195, 200, 205, 210, 215, 220, 222, 224, 226, 228, 230, 232, 234, 238, 243, 248, 252, 257, 262, 267, 272]}}, "n3": {"F": {"l": "1000 m", "a": [235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330, 335, 340]}, "G": {"l": "1500 m", "a": [305, 310, 315, 320, 325, 330, 335, 340, 345, 350, 355, 360, 365, 370, 375, 380, 385, 390, 395, 400, 405, 410]}}};
+var EPF=[{k:"pompes",n:"Pompes 30\"",ph:"Ex: 22"},{k:"abdos",n:"Abdominaux 30\"",ph:"Ex: 20"},{k:"flex",n:"Flexions jambes 30\"",ph:"Ex: 30"}];
+var CL=[{n:"6e",k:5,v:1,o:0},{n:"5e",k:4,v:1,o:0},{n:"4e",k:3,v:2,o:1},{n:"3e",k:2,v:2,o:0},{n:"2nde",k:1,v:3,o:2},{n:"1ère",k:0,v:3,o:1},{n:"Tle",k:0,v:3,o:0}];
+var $=function(i){return document.getElementById(i);};
+var sex="F",force=["flex","abdos"],emode="cooper";
+function defForce(v){return v===3?["pompes","abdos"]:["flex","abdos"];}
+function cl(){return CL[$("cl").selectedIndex];}
+function parseNum(s){
+  s=String(s).trim().replace(/[’”″′“]/g,'"');
+  s=s.replace(/(\d)\s*(?:''|")\s*(\d)/g,"$1.$2").replace(/,/g,".").replace(/["']/g,"");
+  var v=parseFloat(s);return isFinite(v)?v:NaN;
+}
+function parseTime(s){
+  s=String(s).trim().toLowerCase().replace(/\s+/g,"");
+  var m=s.match(/^(\d{1,2})(?:'|’|′|:|min|mn|m|h)(\d{1,2})(?:["”″'’]*|s)?$/);
+  if(m){var sec=+m[2];return sec>59?NaN:(+m[1]*60+sec);}
+  if(/^\d{2,4}(?:[.,]\d+)?$/.test(s))return parseFloat(s.replace(",","."));
+  return NaN;
+}
+function fmtN(v){return String(Number(v.toFixed(2))).replace(".",",");}
+function fmtT(t){return Math.floor(t/60)+"'"+String(Math.round(t%60)).padStart(2,"0")+'"';}
+function lowers(k){return k==="nav"||k==="clo"||k==="qui"?false:false;}
+function notePPG(sx,k,key,p){
+  if(!(p>0))return 0;
+  var arr=(sx==="F"?F:G)[key],adj=ADJ[key]||0,P=Math.round(p*100),r=26,i,t;
+  for(i=0;i<25;i++){t=Math.round((arr[i]+adj)*100);if(P>=t){r=i+1;break;}}
+  return Math.max(0,Math.min(20,21+k-r));
+}
+function noteRun(sx,c,t){
+  var arr=DF["n"+c.v][sx].a,r=-1,i;
+  for(i=0;i<arr.length;i++){if(t<=arr[i]+1e-9){r=i;break;}}
+  if(r<0)return 1;
+  return Math.max(1,Math.min(20,20-(r-c.o)));
+}
+function runOpt(){var c=cl();return c.v>=2?DF["n"+c.v][sex]:null;}
+function coopKey(){return cl().v===1?"c9":"c12";}
+function coopName(){return cl().v===1?"Cooper 9 min":"Cooper 12 min";}
+function save(){try{localStorage.setItem("ppgm-sel-v1",JSON.stringify({s:sex,c:$("cl").selectedIndex,f:force,e:emode}));}catch(e){}}
+function chip(label,on,id){return '<button type="button" class="chip'+(on?' on':'')+'" data-id="'+id+'">'+label+'</button>';}
+function render(){
+  var c=cl(),h="",i,keep={};
+  ["pf0","pf1","pe"].forEach(function(id){if($(id))keep[id]=$(id).value;});
+  $("chips").innerHTML=EPF.map(function(e){return chip(e.n,force.indexOf(e.k)>=0,"f:"+e.k);}).join("");
+  var fo=EPF.filter(function(e){return force.indexOf(e.k)>=0;});
+  $("fin").innerHTML=fo.map(function(e,n){return '<div><div class="lab2">'+e.n+'</div><input id="pf'+n+'" inputmode="decimal" autocomplete="off" placeholder="'+e.ph+'" aria-label="'+e.n+'"></div>';}).join("");
+  var ro=runOpt(),ec=chip(coopName(),emode==="cooper","e:cooper");
+  if(ro)ec+=chip("Course "+ro.l,emode==="run","e:run");
+  else if(emode==="run")emode="cooper";
+  $("echips").innerHTML=ec;
+  $("elab").textContent=emode==="run"?"Temps sur "+ro.l+" (min'sec, ex: 4'30)":coopName()+" : distance en mètres";
+  $("pe").placeholder=emode==="run"?"Ex: 4'30":(c.v===1?"Ex: 2000":"Ex: 2600");
+  $("pe").inputMode=emode==="run"?"text":"decimal";
+  ["pf0","pf1","pe"].forEach(function(id){if($(id)&&keep[id]!==undefined&&(id==="pe"?(keep.mode===undefined):true))$(id).value=keep[id];});
+  $("out").innerHTML="";
+}
+function toggleForce(k){
+  var i=force.indexOf(k);
+  if(i>=0)force.splice(i,1);
+  else{if(force.length>=2)force.shift();force.push(k);}
+  render();save();
+}
+function run(){
+  var c=cl(),out=$("out"),i,notes=[],fo=EPF.filter(function(e){return force.indexOf(e.k)>=0;});
+  if(fo.length<2){out.innerHTML='<div class="err">Choisis 2 tests de force.</div>';return;}
+  var lines=[],sum=0;
+  for(i=0;i<2;i++){
+    var p=parseNum($("pf"+i).value);
+    if(!isFinite(p)){out.innerHTML='<div class="err">Tape la performance : '+fo[i].n+'.</div>';return;}
+    var n=notePPG(sex,c.k,fo[i].k,p);sum+=n;
+    lines.push('<div class="row2"><span>'+fo[i].n+' : '+fmtN(p)+'</span><b>'+n+' / 20</b></div>');
+  }
+  var mf=sum/2,en,el;
+  if(emode==="run"){
+    var t=parseTime($("pe").value);
+    if(!isFinite(t)){out.innerHTML='<div class="err">Tape le temps, par exemple 4\'30.</div>';return;}
+    en=noteRun(sex,c,t);el='Course '+runOpt().l+' : '+fmtT(t);
+  }else{
+    var d=parseNum($("pe").value);
+    if(!isFinite(d)){out.innerHTML='<div class="err">Tape la distance du Cooper en mètres.</div>';return;}
+    en=notePPG(sex,c.k,coopKey(),d);el=coopName()+' : '+fmtN(d)+' m';
+  }
+  var fin=(mf+en)/2;
+  out.innerHTML='<div class="res"><div class="lab">Moyenne finale</div><div class="big">'+fmtN(fin)+' <small>/ 20</small></div>'+
+   '<div class="det">'+(sex==="F"?"Filles":"Garçons")+' · '+c.n+'</div>'+lines.join("")+
+   '<div class="row2"><span>Moyenne de force</span><b>'+fmtN(mf)+' / 20</b></div>'+
+   '<div class="row2"><span>'+el+'</span><b>'+en+' / 20</b></div>'+
+   '<div class="det" style="margin-top:6px">(moyenne de force + note d\'endurance) ÷ 2</div></div>';
+  try{out.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+}
+function setSex(s){sex=s;$("bF").className=s==="F"?"on":"";$("bG").className=s==="G"?"on":"";render();save();}
+(function init(){
+  var c=$("cl"),i;
+  for(i=0;i<CL.length;i++)c.add(new Option(CL[i].n));
+  c.selectedIndex=3;force=defForce(CL[3].v);
+  try{var q=JSON.parse(localStorage.getItem("ppgm-sel-v1")||"null");if(q){sex=q.s==="G"?"G":"F";if(q.c>=0&&q.c<CL.length)c.selectedIndex=q.c;if(Array.isArray(q.f)&&q.f.length===2)force=q.f.filter(function(k){return EPF.some(function(e){return e.k===k;});});if(force.length!==2)force=defForce(CL[c.selectedIndex].v);emode=q.e==="run"?"run":"cooper";}}catch(x){}
+  $("bF").className=sex==="F"?"on":"";$("bG").className=sex==="G"?"on":"";
+  render();
+  $("bF").onclick=function(){setSex("F");};
+  $("bG").onclick=function(){setSex("G");};
+  c.onchange=function(){force=defForce(cl().v);emode="cooper";render();save();};
+  $("chips").onclick=function(ev){var b=ev.target.closest(".chip");if(b)toggleForce(b.getAttribute("data-id").slice(2));};
+  $("echips").onclick=function(ev){var b=ev.target.closest(".chip");if(b){emode=b.getAttribute("data-id").slice(2);$("pe").value="";render();save();}};
+  $("calc").onclick=run;
+  $("clear").onclick=function(){["pf0","pf1","pe"].forEach(function(id){if($(id))$(id).value="";});$("out").innerHTML="";if($("pf0"))$("pf0").focus();};
+})();
+function crcTable() {
+  var t = [], c, n, k;
+  for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+  return t;
+}
+var CRC = crcTable();
+function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function le(n, bytes) { var a = []; for (var i = 0; i < bytes; i++) a.push((n >>> (8 * i)) & 255); return a; }
+function makeZip(files) {
+  var enc = new TextEncoder(), out = [], central = [], offset = 0;
+  files.forEach(function (f) {
+    var name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    var local = [].concat(le(0x04034b50, 4), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x5821, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(name.length, 2), le(0, 2));
+    out.push(Uint8Array.from(local), name, data);
+    central.push(Uint8Array.from([].concat(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x5821, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(name.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(offset, 4))), name);
+    offset += local.length + name.length + data.length;
+  });
+  var cdSize = 0; central.forEach(function (p) { cdSize += p.length; });
+  var end = Uint8Array.from([].concat(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(cdSize, 4), le(offset, 4), le(0, 2)));
+  var parts = out.concat(central, [end]), total = 0; parts.forEach(function (p) { total += p.length; });
+  var res = new Uint8Array(total), pos = 0; parts.forEach(function (p) { res.set(p, pos); pos += p.length; });
+  return res;
+}
+function xesc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function pesc(s) {
+  var o = '';
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    if (c === 40) o += '\\('; else if (c === 41) o += '\\)'; else if (c === 92) o += '\\\\';
+    else if (c >= 32 && c <= 126) o += s.charAt(i);
+    else if (c < 256) o += '\\' + ('00' + c.toString(8)).slice(-3);
+    else if (c === 0x2019 || c === 0x2032) o += "'";
+    else if (c === 0x201D || c === 0x2033) o += '"';
+    else if (c === 0xB7) o += '\\267';
+    else o += '?';
+  }
+  return o;
+}
+var SEXW = {f:'F',fille:'F',feminin:'F','féminin':'F',fem:'F','fém':'F',femme:'F',m:'M',g:'M',garcon:'M','garçon':'M',masculin:'M',masc:'M',homme:'M',h:'M'};
+var HEADW = ['n°','no','num','numero','numéro','nom','noms','prénom','prénoms','prenom','prenoms','sexe','genre','matricule','date','naissance','liste','classe','élèves','eleves','élève','eleve','effectif','observations','obs','de','la','des','du','lieu'];
+function fParseLine(raw) {
+  var s = String(raw).replace(/\u00a0/g, ' ').replace(/[|;,\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  var w = s.split(' ').filter(function (x) { return x && !/\d/.test(x) && !/^[-–—_.:()\/*]+$/.test(x); });
+  if (!w.length) return null;
+  var low = w.map(function (x) { return x.toLowerCase().replace(/[.,:;()]/g, ''); });
+  if (low.some(function (x) { return ['lycée','lycee','collège','college','départemental','departemental','année','annee','scolaire','professeur','prof','établissement','etablissement','épreuve','epreuve'].indexOf(x) >= 0; })) return null;
+  w = w.filter(function (x, j) { return ['oui', 'non', 'redoublant', 'nouveau'].indexOf(low[j]) < 0; });
+  if (!w.length) return null;
+  var allHead = w.every(function (x) { return HEADW.indexOf(x.toLowerCase().replace(/[.,:;()]/g, '')) >= 0; });
+  if (allHead) return null;
+  var si = -1, sx = null, i, k;
+  if (w.length > 1) {
+    for (i = w.length - 1; i >= 0; i--) {
+      k = w[i].toLowerCase().replace(/[.,:;()]/g, '');
+      if (SEXW[k]) { si = i; sx = SEXW[k]; break; }
+    }
+  }
+  var nm = w;
+  if (si >= 0) nm = w.filter(function (x, j) { return j !== si; });
+  if (!sx) {
+    var anyHead = w.some(function (x) { return HEADW.indexOf(x.toLowerCase().replace(/[.,:;()]/g, '')) >= 0 && x.toLowerCase() !== 'de' && x.toLowerCase() !== 'du'; });
+    if (anyHead) return null;
+  }
+  var name = nm.join(' ').trim();
+  if (name.replace(/[^A-Za-zÀ-ÿ]/g, '').length < 2) return null;
+  return { n: name, s: sx };
+}
+async function fInflate(u8) {
+  var st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function fZipGet(buf, wanted) {
+  var u = new Uint8Array(buf), dv = new DataView(buf), n = u.length, e = -1, i;
+  for (i = n - 22; i >= Math.max(0, n - 66000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; } }
+  if (e < 0) throw new Error('zip');
+  var cnt = dv.getUint16(e + 10, true), off = dv.getUint32(e + 16, true), out = {}, k;
+  for (k = 0; k < cnt; k++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    var meth = dv.getUint16(off + 10, true), csz = dv.getUint32(off + 20, true);
+    var nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lo = dv.getUint32(off + 42, true);
+    var name = new TextDecoder().decode(u.subarray(off + 46, off + 46 + nl));
+    if (wanted(name)) {
+      var lnl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), ds = lo + 30 + lnl + lel;
+      var data = u.subarray(ds, ds + csz);
+      out[name] = meth === 0 ? data : await fInflate(data);
+    }
+    off += 46 + nl + el + cl;
+  }
+  return out;
+}
+function fDocxLines(xml) {
+  var doc = new DOMParser().parseFromString(xml, 'application/xml'), lines = [];
+  function ptext(p) {
+    var t = '';
+    (function walk(n) {
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType !== 1) continue;
+        var ln = c.localName;
+        if (ln === 't') t += c.textContent; else if (ln === 'tab') t += '\t'; else if (ln === 'br' || ln === 'cr') t += ' '; else walk(c);
+      }
+    })(p);
+    return t;
+  }
+  function table(t) {
+    for (var r = t.firstChild; r; r = r.nextSibling) {
+      if (r.nodeType !== 1 || r.localName !== 'tr') continue;
+      var cells = [];
+      for (var c = r.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType !== 1 || c.localName !== 'tc') continue;
+        var parts = [];
+        for (var p = c.firstChild; p; p = p.nextSibling) if (p.nodeType === 1 && p.localName === 'p') parts.push(ptext(p));
+        cells.push(parts.join(' ').trim());
+      }
+      lines.push(cells.join('\t'));
+    }
+  }
+  function block(n) {
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 1) continue;
+      var ln = c.localName;
+      if (ln === 'p') lines.push(ptext(c)); else if (ln === 'tbl') table(c); else if (ln === 'sdt' || ln === 'sdtContent' || ln === 'customXml') block(c);
+    }
+  }
+  var body = doc.getElementsByTagName('w:body')[0] || doc.documentElement;
+  block(body);
+  return lines;
+}
+function fXlsxLines(sheetXml, sharedXml) {
+  var sst = [];
+  if (sharedXml) {
+    var sd = new DOMParser().parseFromString(sharedXml, 'application/xml'), si = sd.getElementsByTagName('si');
+    for (var i = 0; i < si.length; i++) sst.push(Array.prototype.map.call(si[i].getElementsByTagName('t'), function (x) { return x.textContent; }).join(''));
+  }
+  var d = new DOMParser().parseFromString(sheetXml, 'application/xml'), rows = d.getElementsByTagName('row'), lines = [];
+  for (var r = 0; r < rows.length; r++) {
+    var cs = rows[r].getElementsByTagName('c'), cells = [];
+    for (var c = 0; c < cs.length; c++) {
+      var t = cs[c].getAttribute('t'), v = cs[c].getElementsByTagName('v')[0], val = '';
+      if (t === 's' && v) val = sst[parseInt(v.textContent, 10)] || '';
+      else if (t === 'inlineStr') val = Array.prototype.map.call(cs[c].getElementsByTagName('t'), function (x) { return x.textContent; }).join('');
+      else if (v) val = v.textContent;
+      cells.push(val);
+    }
+    lines.push(cells.join('\t'));
+  }
+  return lines;
+}
+/* ===== Liste de classe ===== */
+var LK="ppgm-lists-v1",DEFT="RELEVÉ DES NOTES PPG - MOYENNE";
+var LS={lists:[],cur:"",ent:{etab:"",annee:"",prof:"",titre:DEFT}};
+function ordF(a){var o=EPF.map(function(e){return e.k;});return a.slice().sort(function(x,y){return o.indexOf(x)-o.indexOf(y);});}
+var SNAME={pompes:"Pompes",abdos:"Abdos",flex:"Flexions"};
+function lLoad(){
+  try{
+    var q=JSON.parse(localStorage.getItem(LK)||"null");
+    if(q&&Array.isArray(q.lists)){
+      LS.lists=q.lists.filter(function(l){return l&&typeof l.id==="string"&&Array.isArray(l.st)&&Array.isArray(l.f)&&l.ci>=0&&l.ci<CL.length;});
+      LS.lists.forEach(function(l){l.f=ordF(l.f);});
+      LS.cur=typeof q.cur==="string"?q.cur:"";
+      if(q.ent)for(var k in LS.ent)if(typeof q.ent[k]==="string")LS.ent[k]=q.ent[k];
+    }
+  }catch(e){}
+  if(!LS.lists.some(function(l){return l.id===LS.cur;}))LS.cur=LS.lists.length?LS.lists[0].id:"";
+}
+function lSave(){try{localStorage.setItem(LK,JSON.stringify(LS));}catch(e){}}
+function lCur(){for(var i=0;i<LS.lists.length;i++)if(LS.lists[i].id===LS.cur)return LS.lists[i];return null;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var toastT=0;
+function toast(m,ms){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},ms||2800);}
+function lEndKey(l){return l.em==="run"&&CL[l.ci].v>=2?"run":"coop";}
+function lCoopKey(c){return c.v===1?"c9":"c12";}
+function lCoopName(c){return c.v===1?"Cooper 9 min":"Cooper 12 min";}
+function lRunLabel(c){return c.v===2?"Course (800 m F · 1000 m G)":"Course (1000 m F · 1500 m G)";}
+function lRunName(c,sx){var o=DF["n"+c.v][sx];return o.l;}
+function lTestsLine(l){
+  var c=CL[l.ci];
+  return "Tests de force : "+l.f.map(function(k){return EPF.filter(function(e){return e.k===k;})[0].n.replace(/"/g,"''");}).join(" + ")+" · Endurance : "+(lEndKey(l)==="run"?"Course chronométrée":lCoopName(c));
+}
+function lRenderSel(){
+  var has=LS.lists.length>0;
+  $("ls").innerHTML=LS.lists.map(function(l){return '<option value="'+esc(l.id)+'"'+(l.id===LS.cur?' selected':'')+'>'+esc(l.nom)+' ('+l.st.length+')</option>';}).join("");
+  $("ls").style.display=has?"":"none";$("ldel").disabled=!has;
+  $("lempty").style.display=has?"none":"";
+  $("lbody").hidden=!has;
+}
+function lRenderTop(l){
+  var c=CL[l.ci];
+  $("linfo").textContent="Classe : "+c.n+" · "+l.st.length+" élèves";
+  $("lcl").innerHTML=CL.map(function(x,i){return '<option'+(i===l.ci?' selected':'')+'>'+x.n+'</option>';}).join("");
+  $("lchips").innerHTML=EPF.map(function(e){return chip(e.n,l.f.indexOf(e.k)>=0,"f:"+e.k);}).join("");
+  var ec=chip(lCoopName(c),lEndKey(l)==="coop","e:coop");
+  if(c.v>=2)ec+=chip(lRunLabel(c),lEndKey(l)==="run","e:run");
+  $("lechips").innerHTML=ec;
+  if(l.f.length===2){
+    $("lhead").innerHTML=l.f.map(function(k){return "<div>"+SNAME[k]+"</div>";}).join("")+"<div>"+(lEndKey(l)==="run"?"Temps":"Cooper (m)")+"</div>";
+  }else $("lhead").innerHTML="";
+}
+function lRenderRows(l){
+  var R=$("lrows");
+  if(l.f.length!==2){R.innerHTML='<div class="note">Choisis 2 tests de force.</div>';return;}
+  var c=CL[l.ci],keys=[l.f[0],l.f[1],lEndKey(l)],ph=[],i;
+  keys.forEach(function(k){
+    var e=EPF.filter(function(x){return x.k===k;})[0];
+    ph.push(e?e.ph:(k==="run"?"4'30":(c.v===1?"2000":"2600")));
+  });
+  var h="";
+  for(i=0;i<l.st.length;i++){
+    var s=l.st[i];
+    h+='<div class="st"><div class="stn"><span>'+(i+1)+'. '+esc(s.n)+'</span><i>'+(s.s==="G"?"G":"F")+'</i></div><div class="g3">'+
+      keys.map(function(k,j){return '<input data-i="'+i+'" data-k="'+k+'" autocomplete="off" inputmode="'+(k==="run"?'text':'decimal')+'" placeholder="'+esc(ph[j])+'" value="'+esc(s[k]||"")+'">';}).join("")+
+      '</div><div class="stres" id="sr'+i+'"></div></div>';
+  }
+  R.innerHTML=h;
+}
+function lRender(){
+  lRenderSel();
+  var l=lCur();if(!l){$("lrows").innerHTML="";return;}
+  lRenderTop(l);lRenderRows(l);
+}
+function lCalcOne(l,s){
+  var c=CL[l.ci],sx=s.s==="G"?"G":"F",keys=[l.f[0],l.f[1],lEndKey(l)],vals=keys.map(function(k){return String(s[k]||"").trim();}),i;
+  if(vals.every(function(v){return !v;}))return {t:"skip"};
+  for(i=0;i<3;i++){
+    var m=vals[i].toLowerCase().match(/^(disp|abs|mal)/);
+    if(m)return {t:"stat",w:{disp:"Dispensé",abs:"Absent",mal:"Malade"}[m[1]]};
+  }
+  var P=[],bad=[],miss=[];
+  for(i=0;i<2;i++){
+    var nm=EPF.filter(function(e){return e.k===keys[i];})[0].n.replace(/"/g,"''");
+    if(!vals[i]){miss.push(nm);continue;}
+    var p=parseNum(vals[i]);
+    if(!isFinite(p)||p<0){bad.push(nm);continue;}
+    P.push(p);
+  }
+  var en,pe;
+  if(!vals[2])miss.push("endurance");
+  else if(keys[2]==="run"){
+    var t=parseTime(vals[2]);
+    if(!isFinite(t))bad.push("endurance");else{en=noteRun(sx,c,t);pe=fmtT(t);}
+  }else{
+    var d=parseNum(vals[2]);
+    if(!isFinite(d)||d<0)bad.push("endurance");else{en=notePPG(sx,c.k,lCoopKey(c),d);pe=fmtN(d);}
+  }
+  if(bad.length)return {t:"bad",w:bad.join(", ")};
+  if(miss.length)return {t:"miss",w:miss.join(", ")};
+  var n1=notePPG(sx,c.k,keys[0],P[0]),n2=notePPG(sx,c.k,keys[1],P[1]),mf=(n1+n2)/2;
+  return {t:"ok",p1:P[0],n1:n1,p2:P[1],n2:n2,mf:mf,pe:pe,en:en,fin:(mf+en)/2};
+}
+function lShow(i,r){
+  var el=$("sr"+i);if(!el)return;
+  el.className="stres";
+  if(r.t==="ok")el.innerHTML="Force "+r.n1+" et "+r.n2+" → "+fmtN(r.mf)+" · Endurance "+r.en+" → <b>Moyenne : "+fmtN(r.fin)+" / 20</b>";
+  else if(r.t==="stat")el.innerHTML="<b>"+r.w+"</b>";
+  else if(r.t==="miss"){el.className="stres bad";el.textContent="Incomplet : il manque "+r.w+". Remplis la case ou vide toute la ligne.";}
+  else if(r.t==="bad"){el.className="stres bad";el.textContent="Valeur non valide : "+r.w+".";}
+  else el.textContent="";
+}
+function lCalcAll(show){
+  var l=lCur(),res=[],i;
+  if(!l)return [];
+  for(i=0;i<l.st.length;i++){var r=lCalcOne(l,l.st[i]);res.push(r);if(show)lShow(i,r);}
+  return res;
+}
+function lHeaders(l){return ["N°","Nom et prénoms","Sexe",SNAME[l.f[0]],"Note",SNAME[l.f[1]],"Note","Moy. force",lEndKey(l)==="run"?"Temps":"Cooper (m)","Note","Moyenne /20"];}
+function lRows(l,res){
+  return l.st.map(function(s,i){
+    var r=res[i],a=[String(i+1),s.n,s.s==="G"?"G":"F"];
+    if(r.t==="ok")return a.concat([fmtN(r.p1),String(r.n1),fmtN(r.p2),String(r.n2),fmtN(r.mf),r.pe,String(r.en),fmtN(r.fin)]);
+    var w=r.t==="stat"?r.w:(r.t==="miss"?"Incomplet":"-");
+    return a.concat(["-","-","-","-","-","-","-",w]);
+  });
+}
+function lMeta(l){var en=LS.ent;return {etab:en.etab,titre:en.titre||DEFT,annee:en.annee,classe:l.nom+" ("+CL[l.ci].n+")",prof:en.prof,matiere:"EPS",tests:lTestsLine(l)};}
+function lDocx(m,H,rows){
+  var W=[500,5038,600,1100,800,1100,800,1200,1300,900,1500],LAST=H.length-1;
+  function para(text,o){
+    o=o||{};
+    return '<w:p><w:pPr><w:spacing w:before="0" w:after="'+(o.after==null?60:o.after)+'"/><w:jc w:val="'+(o.center?'center':'left')+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(o.bold?'<w:b/>':'')+'<w:sz w:val="'+(o.size||22)+'"/></w:rPr><w:t xml:space="preserve">'+xesc(text)+'</w:t></w:r></w:p>';
+  }
+  function cell(text,i,head){
+    return '<w:tc><w:tcPr><w:tcW w:w="'+W[i]+'" w:type="dxa"/>'+(head?'<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(text,{center:i!==1,bold:head||i===LAST,size:18,after:0})+'</w:tc>';
+  }
+  var trs='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+H.map(function(h,i){return cell(h,i,true);}).join('')+'</w:tr>';
+  rows.forEach(function(r){trs+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+r.map(function(t,i){return cell(t,i,false);}).join('')+'</w:tr>';});
+  var ln=function(n){return '<w:'+n+' w:val="single" w:sz="4" w:space="0" w:color="808080"/>';};
+  var b=ln('top')+ln('left')+ln('bottom')+ln('right')+ln('insideH')+ln('insideV');
+  var tbl='<w:tbl><w:tblPr><w:tblW w:w="14838" w:type="dxa"/><w:tblBorders>'+b+'</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="70" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+W.map(function(w){return '<w:gridCol w:w="'+w+'"/>';}).join('')+'</w:tblGrid>'+trs+'</w:tbl>';
+  var line2=['Classe : '+m.classe,m.prof?'Professeur : '+m.prof:'',m.matiere?'Matière : '+m.matiere:''].filter(Boolean).join('     ');
+  var body=(m.etab?para(m.etab,{bold:true,size:20,after:60}):'')+para(m.titre,{bold:true,center:true,size:26,after:100})+(m.annee?para('Année scolaire : '+m.annee,{center:true,after:60}):'')+para(line2,{bold:true,after:40})+para(m.tests,{bold:true,after:140})+tbl+'<w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
+  var enc=new TextEncoder();
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>';
+  var types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  return makeZip([{name:'[Content_Types].xml',data:enc.encode(types)},{name:'_rels/.rels',data:enc.encode(rels)},{name:'word/document.xml',data:enc.encode(doc)}]);
+}
+function lPdf(m,H,rows){
+  var PW=842,PH=595,M=40,RH=17,COLS=[26,240,30,55,42,55,42,64,66,46,96],CW=4.9,LAST=COLS.length-1,TOT=COLS.reduce(function(a,b){return a+b;},0);
+  var pages=[],first=true,idx=0;
+  function cut(t,w){var mx=Math.floor((w-4)/CW);return t.length>mx?t.slice(0,mx-1)+'.':t;}
+  function rowOps(y,cells,head){
+    var ops='',x=M;
+    if(head)ops+='0.85 0.89 0.95 rg '+M+' '+(y-RH)+' '+TOT+' '+RH+' re f 0 g\n';
+    cells.forEach(function(t,i){
+      ops+='0.5 w 0.5 G '+x+' '+(y-RH)+' '+COLS[i]+' '+RH+' re S\n';
+      var txt=cut(t,COLS[i]),tw=txt.length*CW,tx=i===1?x+4:x+Math.max(2,(COLS[i]-tw)/2);
+      ops+='BT /'+(head||i===LAST?'F2':'F1')+' 9 Tf '+tx.toFixed(1)+' '+(y-RH+5)+' Td ('+pesc(txt)+') Tj ET\n';
+      x+=COLS[i];
+    });
+    return ops;
+  }
+  while(first||idx<rows.length){
+    var ops='',y=PH-M;
+    if(first){
+      if(m.etab){ops+='BT /F2 10 Tf '+M+' '+(y-10)+' Td ('+pesc(m.etab)+') Tj ET\n';y-=20;}
+      var tt=m.titre,tw=tt.length*7.6;
+      ops+='BT /F2 13 Tf '+Math.max(M,(PW-tw)/2).toFixed(1)+' '+(y-12)+' Td ('+pesc(tt)+') Tj ET\n';y-=26;
+      if(m.annee){var a='Année scolaire : '+m.annee;ops+='BT /F1 10 Tf '+((PW-a.length*5)/2).toFixed(1)+' '+(y-10)+' Td ('+pesc(a)+') Tj ET\n';y-=18;}
+      var l2=['Classe : '+m.classe,m.prof?'Professeur : '+m.prof:'',m.matiere?'Matière : '+m.matiere:''].filter(Boolean).join('      ');
+      ops+='BT /F2 10 Tf '+M+' '+(y-10)+' Td ('+pesc(l2)+') Tj ET\n';y-=16;
+      ops+='BT /F2 10 Tf '+M+' '+(y-10)+' Td ('+pesc(m.tests)+') Tj ET\n';y-=22;
+      first=false;
+    }
+    ops+=rowOps(y,H,true);y-=RH;
+    while(idx<rows.length&&y-RH>=M){ops+=rowOps(y,rows[idx],false);y-=RH;idx++;}
+    pages.push(ops);
+    if(idx>=rows.length)break;
+  }
+  var objs=[],n=0;
+  function add(s){objs.push(s);return ++n;}
+  add('<< /Type /Catalog /Pages 2 0 R >>');
+  add('PAGES');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  var kids=[];
+  pages.forEach(function(ops){
+    var cid=n+2;
+    kids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>'));
+    add('<< /Length '+ops.length+' >>\nstream\n'+ops+'endstream');
+  });
+  objs[1]='<< /Type /Pages /Kids ['+kids.map(function(k){return k+' 0 R';}).join(' ')+'] /Count '+kids.length+' >>';
+  var out='%PDF-1.4\n',offs=[];
+  objs.forEach(function(o,i){offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+  var xr=out.length;
+  out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+  offs.forEach(function(o){out+=('0000000000'+o).slice(-10)+' 00000 n \n';});
+  out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  var b=new Uint8Array(out.length);
+  for(var i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;
+  return b;
+}
+function lFileName(l,ext){
+  var b=('Moyenne PPG '+l.nom).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^0-9A-Za-z _.-]+/g,' ').replace(/\s+/g,' ').trim();
+  return b.slice(0,80)+'.'+ext;
+}
+function deliver(bytes,name,mime){
+  try{
+    var url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+    var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    toast('Fichier prêt : '+name,3200);
+  }catch(e){toast("L'enregistrement a échoué. Ouvre la page dans Chrome.",4500);}
+}
+function lExport(kind){
+  var l=lCur();if(!l)return;
+  if(l.f.length!==2){toast("Choisis 2 tests de force.");return;}
+  var res=lCalcAll(true),bad=0,miss=0;
+  res.forEach(function(r){if(r.t==="bad")bad++;if(r.t==="miss")miss++;});
+  if(bad){toast("Corrige les valeurs non valides avant d'enregistrer.",4200);return;}
+  var rows=lRows(l,res),m=lMeta(l),H=lHeaders(l);
+  if(miss)toast(miss+" élève(s) incomplet(s) : ils figurent « Incomplet » sur la fiche.",4500);
+  if(kind==="doc")deliver(lDocx(m,H,rows),lFileName(l,'docx'),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  else deliver(lPdf(m,H,rows),lFileName(l,'pdf'),'application/pdf');
+}
+function lOpenNew(on){$("lnewp").style.display=on?"flex":"none";}
+async function lImportFile(f){
+  var ext=(f.name.split('.').pop()||'').toLowerCase(),lines=[],buf,z;
+  try{
+    if(ext==='docx'||ext==='docm'||ext==='dotx'){
+      buf=await f.arrayBuffer();
+      z=await fZipGet(buf,function(n){return n==='word/document.xml';});
+      if(!z['word/document.xml'])throw new Error('docx');
+      lines=fDocxLines(new TextDecoder('utf-8').decode(z['word/document.xml']));
+    }else if(ext==='xlsx'||ext==='xlsm'){
+      buf=await f.arrayBuffer();
+      z=await fZipGet(buf,function(n){return /^xl\/worksheets\/sheet\d+\.xml$/.test(n)||n==='xl/sharedStrings.xml';});
+      var sheets=Object.keys(z).filter(function(n){return n.indexOf('worksheets')>0;}).sort();
+      if(!sheets.length)throw new Error('xlsx');
+      lines=fXlsxLines(new TextDecoder('utf-8').decode(z[sheets[0]]),z['xl/sharedStrings.xml']?new TextDecoder('utf-8').decode(z['xl/sharedStrings.xml']):'');
+    }else if(ext==='pdf'){
+      toast("Un PDF ne peut pas être lu de façon sûre. Copie les noms puis colle-les, ou enregistre la liste en Word (.docx).",7000);return;
+    }else if(ext==='doc'){
+      toast("Ancien format Word (.doc) non lu. Dans Word : Fichier, Enregistrer sous, .docx.",6000);return;
+    }else{
+      buf=await f.arrayBuffer();
+      var txt;
+      try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e0){txt=new TextDecoder('windows-1252').decode(buf);}
+      lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/);
+    }
+  }catch(e){toast("Fichier non lu. Utilise un fichier Word (.docx), Excel (.xlsx), texte ou CSV, ou colle les noms.",6000);return;}
+  var out=[],unk=0;
+  lines.forEach(function(x){var r=fParseLine(x);if(!r)return;if(!r.s)unk++;out.push(r.n+' '+(r.s||'?'));});
+  if(!out.length){toast("Aucun nom trouvé dans ce fichier. Colle les noms à la main.",6000);return;}
+  if(!$("lp_nom").value.trim())$("lp_nom").value=f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
+  $("lp_txt").value=out.join('\n');
+  toast(out.length+' élèves lus.'+(unk?' '+unk+' sans sexe (marqués ?) : écris F ou M.':' Vérifie, choisis la classe, puis ajoute.'),7000);
+}
+function lAdd(){
+  var lines=$("lp_txt").value.split(/\r?\n/),st=[],unk=0;
+  lines.forEach(function(raw){
+    var t=raw.replace(/\u00a0/g,' ').replace(/^\s*\d+\s*[.)\-]?\s+/,'').trim();
+    if(!t)return;
+    var nm,sx,m=t.match(/^(.*\S)\s+([FfMmGg?])$/);
+    if(m){nm=m[1].trim();sx=m[2].toUpperCase();sx=sx==="?"?null:(sx==="F"?"F":"G");}
+    else{var r=fParseLine(t);if(!r)return;nm=r.n;sx=r.s?(r.s==="F"?"F":"G"):null;}
+    if(nm.replace(/[^A-Za-zÀ-ÿ]/g,'').length<2)return;
+    if(!sx)unk++;
+    st.push({n:nm,s:sx||"?"});
+  });
+  if(!st.length){toast("Aucun élève lu. Écris un élève par ligne, avec F ou M à la fin.",5000);return;}
+  if(unk){
+    $("lp_txt").value=st.map(function(x){return x.n+' '+x.s;}).join('\n');
+    toast(unk+" élève(s) sans sexe (marqués ?). Remplace le ? par F ou M, puis ajoute.",6500);return;
+  }
+  var ci=$("lp_cl").selectedIndex,nom=$("lp_nom").value.trim()||("Liste "+(LS.lists.length+1));
+  var l={id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nom:nom,ci:ci,f:ordF(defForce(CL[ci].v)),em:"coop",st:st};
+  LS.lists.push(l);LS.cur=l.id;lSave();
+  $("lp_txt").value="";$("lp_nom").value="";lOpenNew(false);lRender();
+  toast(st.length+" élèves ajoutés dans « "+nom+" ».",3200);
+}
+var delT=0;
+function lDelete(){
+  var l=lCur();if(!l)return;
+  var b=$("ldel");
+  if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="CONFIRMER ?";clearTimeout(delT);delT=setTimeout(function(){b.removeAttribute("data-c");b.textContent="SUPPRIMER";},3500);return;}
+  clearTimeout(delT);b.removeAttribute("data-c");b.textContent="SUPPRIMER";
+  LS.lists=LS.lists.filter(function(x){return x.id!==l.id;});
+  LS.cur=LS.lists.length?LS.lists[0].id:"";lSave();lRender();toast("Liste supprimée.");
+}
+function setTab(t){
+  $("smode").hidden=t!=="S";$("lmode").hidden=t!=="L";
+  $("tabS").className=t==="S"?"on":"";$("tabL").className=t==="L"?"on":"";
+  try{localStorage.setItem("ppgm-tab",t);}catch(e){}
+}
+(function lInit(){
+  lLoad();
+  var cl=$("lp_cl");CL.forEach(function(c){cl.add(new Option(c.n));});cl.selectedIndex=3;
+  ["etab","annee","prof","titre"].forEach(function(k){
+    var el=$("en_"+k);el.value=LS.ent[k]||"";
+    el.addEventListener("input",function(){LS.ent[k]=el.value;lSave();});
+  });
+  lRender();
+  $("tabS").onclick=function(){setTab("S");};
+  $("tabL").onclick=function(){setTab("L");};
+  $("ls").onchange=function(){LS.cur=$("ls").value;lSave();lRender();};
+  $("lnew").onclick=function(){lOpenNew($("lnewp").style.display==="none");};
+  $("lfile").onchange=function(){var f=$("lfile").files&&$("lfile").files[0];if(f)lImportFile(f);$("lfile").value="";};
+  $("lp_add").onclick=lAdd;
+  $("ldel").onclick=lDelete;
+  $("lcl").onchange=function(){var l=lCur();if(!l)return;l.ci=$("lcl").selectedIndex;if(CL[l.ci].v<2)l.em="coop";lSave();lRender();};
+  $("lchips").onclick=function(ev){
+    var b=ev.target.closest(".chip"),l=lCur();if(!b||!l)return;
+    var k=b.getAttribute("data-id").slice(2),i=l.f.indexOf(k);
+    if(i>=0)l.f.splice(i,1);else{if(l.f.length>=2)l.f.shift();l.f.push(k);}
+    l.f=ordF(l.f);lSave();lRender();
+  };
+  $("lechips").onclick=function(ev){
+    var b=ev.target.closest(".chip"),l=lCur();if(!b||!l)return;
+    l.em=b.getAttribute("data-id").slice(2)==="run"?"run":"coop";lSave();lRender();
+  };
+  $("lrows").addEventListener("input",function(ev){
+    var t=ev.target,l=lCur();if(!l||!t.getAttribute("data-k"))return;
+    var i=+t.getAttribute("data-i");l.st[i][t.getAttribute("data-k")]=t.value;lSave();
+    var el=$("sr"+i);if(el){el.className="stres";el.textContent="";}
+  });
+  $("lcalc").onclick=function(){
+    var l=lCur();if(!l)return;
+    if(l.f.length!==2){toast("Choisis 2 tests de force.");return;}
+    var res=lCalcAll(true),ok=0,bad=0;
+    res.forEach(function(r){if(r.t==="ok")ok++;if(r.t==="bad"||r.t==="miss")bad++;});
+    toast(ok+" moyenne(s) calculée(s)"+(bad?" · "+bad+" ligne(s) à corriger":"")+".",3200);
+  };
+  $("lword").onclick=function(){lExport("doc");};
+  $("lpdf").onclick=function(){lExport("pdf");};
+  var tb="S";try{tb=localStorage.getItem("ppgm-tab")==="L"?"L":"S";}catch(e){}
+  setTab(tb);
+})();
+
+window.__ppgm={notePPG:notePPG,noteRun:noteRun,CL:CL,DF:DF,L:{LS:LS,lAdd:lAdd,lCalcAll:lCalcAll,lRows:lRows,lHeaders:lHeaders,lMeta:lMeta,lDocx:lDocx,lPdf:lPdf,lCur:lCur,lRender:lRender,fParseLine:fParseLine,lImportFile:lImportFile,lCalcOne:lCalcOne}};
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var CFG={url:"https://weiuzyvrvppwhridfiit.supabase.co",key:"sb_publishable_fGT2X_4YUYmF3KrN3AjUcQ_gf7Bgem3"};
+var L=function(id){return document.getElementById(id);};
+var AL="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+var norm=function(r){return r.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");};
+var fmt=function(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+var fmtP=function(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+var ST={mode:"loading",left:0,exp:null,unl:false},pending=0,manual=false,busy=false,tick=0;
+var dev="";try{dev=localStorage.getItem("eps_dev_ppgm")||"";}catch(e){}
+if(!dev){
+  dev=Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function(b){return AL[b%32];}).join("");
+  try{localStorage.setItem("eps_dev_ppgm",dev);}catch(e){}
+}
+async function rpc(fn,body){
+  var r=await fetch(CFG.url+"/rest/v1/rpc/"+fn,{method:"POST",
+    headers:Object.assign({"Content-Type":"application/json",apikey:CFG.key},CFG.key.indexOf("eyJ")===0?{Authorization:"Bearer "+CFG.key}:{}),
+    body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("http "+r.status);
+  return r.json();
+}
+async function sync(){
+  if(busy)return;
+  busy=true;
+  var add=Math.min(pending,120);
+  try{
+    var j=await rpc("app_status_ppgm",{p_device:dev,p_add:add});
+    pending-=add;
+    ST={mode:j.mode,left:j.left||0,exp:j.exp||null,unl:!!j.unl};
+  }catch(e){ST.mode="offline";}
+  busy=false;refresh();
+}
+function show(t,m,codeBox,retry,closable){
+  L("lt").textContent=t;L("lm").textContent=m;
+  L("cbox").style.display=codeBox?"":"none";
+  L("retry").style.display=retry?"":"none";
+  L("close").style.display=closable?"":"none";
+  L("lock").style.display="flex";
+}
+function refresh(){
+  var m=ST.mode,st=L("stxt"),pl=L("pill");
+  L("sbtn").style.display=m==="trial"?"":"none";
+  if(m==="ok"){
+    st.textContent=ST.unl?"Accès illimité ✔":"Accès valide jusqu'au "+new Date(ST.exp).toLocaleDateString("fr-FR");
+    pl.textContent="✔";
+    L("lock").style.display="none";return;
+  }
+  if(m==="trial"){
+    st.textContent="Essai gratuit : "+fmt(ST.left)+" restantes";
+    pl.textContent=fmtP(ST.left);
+    if(manual)show("Entrer un code","Un code ne fonctionne que sur un seul téléphone.",true,false,true);
+    else L("lock").style.display="none";
+    return;
+  }
+  pl.textContent="--:--";
+  if(m==="expired"){st.textContent="Accès expiré";show("Accès expiré","Contactez le concepteur pour obtenir un nouveau code.",true,false,false);return;}
+  if(m==="locked"){st.textContent="Essai terminé";show("Essai gratuit terminé","Entrez votre code d'accès pour continuer.",true,false,false);return;}
+  if(m==="offline"){st.textContent="Hors connexion";show("Connexion Internet requise","Cette application fonctionne uniquement avec Internet. Activez vos données mobiles ou le Wi-Fi.",false,true,false);return;}
+  st.textContent="Chargement…";show("Chargement…","",false,false,false);
+}
+L("act").onclick=async function(){
+  var e=L("err"),b=L("act");
+  e.textContent="";b.disabled=true;
+  try{
+    var j=await rpc("activate_code_ppgm",{p_code:L("code").value,p_device:dev});
+    if(!j.ok){e.textContent=j.msg||"Code refusé.";}
+    else{
+      manual=false;L("code").value="";
+      await sync();
+      if(ST.mode!=="ok"&&ST.mode!=="offline")e.textContent="Ce code n'est plus valable.";
+    }
+  }catch(x){e.textContent="Connexion Internet requise.";}
+  b.disabled=false;
+};
+L("retry").onclick=sync;
+L("sbtn").onclick=function(){manual=true;refresh();};
+L("close").onclick=function(){manual=false;refresh();};
+L("code").addEventListener("input",function(){
+  var v=norm(this.value).slice(0,16);this.value=v.replace(/(.{4})(?=.)/g,"$1-");
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+window.addEventListener("online",sync);
+setInterval(function(){
+  tick++;
+  if(!document.hidden&&ST.mode==="trial"){
+    pending++;ST.left=Math.max(0,ST.left-1);
+    if(ST.left===0)sync();
+  }
+  if(tick%15===0)sync();
+  refresh();
+},1000);
+refresh();sync();
+})();
+</script>
+</body>
+</html>
